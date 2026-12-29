@@ -80,7 +80,7 @@ def matmul_kji(a: list[list], b: list[list]) -> list[list]:
 
 
 # timing function - on randomized input matrices
-def matmul_time(f, ty: str, s1: tuple[int, int], s2: tuple[int, int], n: int = 100):
+def matmul_time(f, ty: str, s1: tuple[int, int], s2: tuple[int, int], n: int = 100, warmup=True):
     import time
     import random
     assert s1[1] == s2[0]
@@ -93,7 +93,7 @@ def matmul_time(f, ty: str, s1: tuple[int, int], s2: tuple[int, int], n: int = 1
             start = time.perf_counter()
             result = f(a, b)
             end = time.perf_counter()
-            total += (end - start) if _ >= 100 else 0
+            total += ((end - start) if _ >= 100 else 0) if warmup else end-start
         return total / n
     elif ty == "randfloat":
         total = 0
@@ -103,7 +103,7 @@ def matmul_time(f, ty: str, s1: tuple[int, int], s2: tuple[int, int], n: int = 1
             start = time.perf_counter()
             result = f(a, b)
             end = time.perf_counter()
-            total += (end - start) if _ >= 100 else 0
+            total += ((end - start) if _ >= 100 else 0) if warmup else end-start
         return total / n
     else:
         raise ValueError("ty must be one of ['randint', 'randfloat']")
