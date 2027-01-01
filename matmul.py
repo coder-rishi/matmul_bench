@@ -1,3 +1,6 @@
+import time
+import random
+
 # Matrix multiplication done in six possible orders (all permutations of ijk)
 
 def matmul_ijk(a: list[list], b: list[list]) -> list[list]:
@@ -81,13 +84,11 @@ def matmul_kji(a: list[list], b: list[list]) -> list[list]:
 
 # timing function - on randomized input matrices
 def matmul_time(f, ty: str, s1: tuple[int, int], s2: tuple[int, int], n: int = 100, warmup=True):
-    import time
-    import random
     assert s1[1] == s2[0]
     assert s1[0] > 0 and s1[1] > 0 and s2[0] > 0 and s2[1] > 0
     if ty == "randint":
         total = 0
-        for _ in range(n + 100):
+        for _ in range((n + 100 if warmup else n)):
             a = [[random.randint(0, 9) for _ in range(s1[1])] for _ in range(s1[0])]
             b = [[random.randint(0, 9) for _ in range(s2[1])] for _ in range(s2[0])]
             start = time.perf_counter()
@@ -97,7 +98,7 @@ def matmul_time(f, ty: str, s1: tuple[int, int], s2: tuple[int, int], n: int = 1
         return total / n
     elif ty == "randfloat":
         total = 0
-        for _ in range(n):
+        for _ in range((n + 100 if warmup else n)):
             a = [[random.random() for _ in range(s1[1])] for _ in range(s1[0])]
             b = [[random.random() for _ in range(s2[1])] for _ in range(s2[0])]
             start = time.perf_counter()
@@ -116,13 +117,22 @@ if __name__ == "__main__":
     b1 = [[2, 0], [0, 2]]
 
     N = 1000
-    shape1, shape2 = (10, 1), (1, 10)
+    m1 =10
+    n1 = 6
+    n2 = 10
+    shape1, shape2 = (m1, n1), (n1, n2)
 
     print(np.matmul(a1, b1))
-    print("np.matmul:", matmul_time(np.matmul, "randfloat", shape1, shape2, n=N) * 1000000, "microseconds")
-    print("ijk      :", matmul_time(matmul_ijk, "randfloat", shape1, shape2, n=N) * 1000000, "microseconds")
-    print("ikj      :", matmul_time(matmul_ikj, "randfloat", shape1, shape2, n=N) * 1000000, "microseconds")
-    print("jik      :", matmul_time(matmul_jik, "randfloat", shape1, shape2, n=N) * 1000000, "microseconds")
-    print("jki      :", matmul_time(matmul_jki, "randfloat", shape1, shape2, n=N) * 1000000, "microseconds")
-    print("kji      :", matmul_time(matmul_kji, "randfloat", shape1, shape2, n=N) * 1000000, "microseconds")
-    print("kij      :", matmul_time(matmul_kij, "randfloat", shape1, shape2, n=N) * 1000000, "microseconds")
+
+    funcs = {
+    "np": np.matmul,
+    "ijk": matmul_ijk,
+    "ikj": matmul_ikj,
+    "jik": matmul_jik,
+    "jki": matmul_jki,
+    "kij": matmul_kij,
+    "kji": matmul_kji
+    }
+
+    for func in funcs:
+        print(f"{func}:", matmul_time(funcs[func], "randint", shape1, shape2, n=N)*1000000, "microseconds")
